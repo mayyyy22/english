@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영어 문장 분석 및 순서 배열 학습기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .drag-over { border: 2px dashed #3b82f6 !important; background-color: #eff6ff !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Website Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-2.5">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl text-lg shadow-sm">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <span class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Chunk<span class="text-indigo-600">Lab</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-medium text-slate-400 border-l border-slate-200 pl-2">AI 영어 지문 분석 & 순서 배열</span>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
+                <a href="#studio" class="hover:text-indigo-600 transition">학습 스튜디오</a>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="loadSampleText()" class="bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center space-x-1.5 border border-indigo-200/70">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>샘플 지문 체험</span>
+                </button>
+                <button onclick="downloadWebsiteFile()" title="내 PC/기기에 웹사이트 HTML 파일 저장" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">웹파일 저장</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Website Hero Banner -->
+    <section class="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 text-white py-8 sm:py-11 px-4 sm:px-6 border-b border-indigo-500/30">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center space-x-1.5 bg-white/15 backdrop-blur-sm text-indigo-100 text-[11px] font-semibold px-3 py-1 rounded-full mb-3 border border-white/20">
+                    <i class="fa-solid fa-sparkles text-amber-300"></i>
+                    <span>내신 · 수능 · 토익 영어 지문 완벽 대비 웹 플랫폼</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug mb-2">
+                    영어 지문만 붙여넣으세요.<br class="hidden sm:inline"> AI 문장 해석부터 순서 배열 퀴즈까지 한 번에!
+                </h1>
+                <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
+                    복잡한 영어 본문을 문장 단위로 깔끔하게 분리하고, 자연스러운 한국어 해석과 핵심 어휘, 그리고 실전 문장 순서 배열 퍼즐을 즉시 생성합니다.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+                <a href="#studio" class="bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md transition flex items-center space-x-2">
+                    <i class="fa-solid fa-play"></i>
+                    <span>지금 바로 학습하기</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Workspace Section -->
+    <main id="studio" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start">
+        
+        <!-- Input & Controls Section (Left Column on Tablet/Desktop, Top on Mobile) -->
+        <section class="md:col-span-5 flex flex-col space-y-4 md:sticky md:top-20">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+                    <span><i class="fa-solid fa-pen-to-square text-indigo-500 mr-1.5"></i> 영어 본문 입력</span>
+                    <span class="text-xs font-normal text-slate-400">AI 문장 분할 & 한국어 해석</span>
+                </h2>
+                
+                <!-- Passage Title Input & Save Button -->
+                <div class="flex space-x-2 mb-3">
+                    <input type="text" id="passageTitleInput" placeholder="지문 제목 입력 (예: 수능특강 1강)" class="flex-1 min-w-0 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-slate-50/50">
+                    <button onclick="saveCurrentPassage()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold px-3 py-2 rounded-xl transition shadow-sm flex items-center space-x-1.5 shrink-0">
+                        <i class="fa-solid fa-bookmark"></i>
+                        <span>지문 저장</span>
+                    </button>
+                </div>
+
+                <textarea id="sourceTextInput" rows="6" placeholder="영어 지문을 이곳에 입력하거나 붙여넣으세요... (예: Learning a new language takes time. Consistency is the key to success.)" class="w-full p-3.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-y transition bg-slate-50/50"></textarea>
+                
+                <div class="mt-3.5 flex space-x-2">
+                    <button id="processBtn" onclick="processText()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-medium py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-gears"></i>
+                        <span>문장 분석 및 해석하기</span>
+                    </button>
+                    <button onclick="clearAll()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 py-3 px-4 rounded-xl transition text-sm font-medium shrink-0">
+                        초기화
+                    </button>
+                </div>
+            </div>
+
+            <!-- Learning Mode Switcher Card -->
+            <div id="modeSelectorCard" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 hidden">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">학습 모드 선택</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="switchTab('analysis')" id="btnTabAnalysis" class="py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>문장별 분석/해석</span>
+                    </button>
+                    <button onclick="switchTab('puzzle')" id="btnTabPuzzle" class="py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                        <span>순서 배열 퍼즐</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saved Passages Library Card -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center">
+                        <i class="fa-solid fa-folder-open text-amber-500 mr-1.5"></i> 내 지문 보관함
+                    </h3>
+                    <span id="savedCountBadge" class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0개</span>
+                </div>
+                <div id="savedPassagesList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- Dynamic saved items injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Output Section (Right Column on Tablet/Desktop, Bottom on Mobile) -->
+        <section class="md:col-span-7 flex flex-col min-h-[440px]">
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden bg-white rounded-2xl p-10 text-center shadow-sm border border-slate-200/80 flex-1 flex flex-col items-center justify-center">
+                <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4 animate-pulse">
+                    <i class="fa-solid fa-language fa-bounce"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-700 mb-1">문장 분리 및 한국어 해석 생성 중...</h3>
+                <p class="text-xs text-slate-400 max-w-sm">입력하신 영어 지문을 문장 단위로 나누고 자연스러운 한국어 해석을 준비하고 있습니다.</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="bg-white rounded-2xl p-8 sm:p-12 text-center shadow-sm border border-slate-200/80 flex-1 flex flex-col items-center justify-center">
+                <div class="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-inner">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-700 mb-1">아직 분석된 본문이 없습니다</h3>
+                <p class="text-xs text-slate-400 max-w-sm mb-6 leading-relaxed">왼쪽 입력창에 영어 본문을 입력하고 <strong>'문장 분석 및 해석하기'</strong> 버튼을 누르면 문장별 한국어 해석과 순서 배열 퍼즐이 생성됩니다.</p>
+                <button onclick="loadSampleText()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-semibold py-2.5 px-5 rounded-xl transition shadow-sm">
+                    샘플 지문으로 바로 시작하기
+                </button>
+            </div>
+
+            <!-- Analysis View Container -->
+            <div id="analysisView" class="hidden flex-1 flex flex-col space-y-3 sm:space-y-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">문장 단위 상세 분석 및 해석</h3>
+                        <p class="text-xs text-slate-400">각 문장의 주요 어휘 및 한국어 해석을 확인하세요.</p>
+                    </div>
+                    <span id="sentenceCountBadge" class="bg-indigo-50 text-indigo-700 font-semibold text-xs py-1 px-3 rounded-full border border-indigo-100 shrink-0">0 문장</span>
+                </div>
+                <div id="sentenceListContainer" class="space-y-3 pb-2">
+                    <!-- Dynamic sentence cards injected here -->
+                </div>
+            </div>
+
+            <!-- Puzzle View Container -->
+            <div id="puzzleView" class="hidden flex-1 flex flex-col space-y-3 sm:space-y-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap gap-2 items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">문장 순서 맞추기 퍼즐</h3>
+                        <p class="text-xs text-slate-400">카드를 드래그하거나 위/아래 버튼으로 순서를 맞추세요.</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="shufflePuzzle()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center space-x-1">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>다시 섞기</span>
+                        </button>
+                        <button onclick="checkPuzzleAnswer()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center space-x-1 shadow-sm">
+                            <i class="fa-solid fa-check"></i>
+                            <span>정답 확인</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Puzzle Cards Drop Zone -->
+                <div id="puzzleCardContainer" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-2.5 flex flex-col">
+                    <!-- Dynamic draggable cards injected here -->
+                </div>
+                
+                <!-- Puzzle Feedback Box -->
+                <div id="puzzleFeedback" class="hidden rounded-2xl p-4 text-center text-sm font-medium shadow-sm transition"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Website Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 px-4 sm:px-6 text-xs mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="font-bold text-white text-sm">ChunkLab</span>
+                <span>·</span>
+                <span>영어 문장 단위 분석 및 순서 배열 학습 웹사이트</span>
+            </div>
+            <p class="text-slate-500">© 2026 ChunkLab English Learning Studio. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Application State
+        let sentencesData = [];
+        let shuffledIndices = [];
+        let draggedItemIndex = null;
+        const STORAGE_KEY = 'chunklab_saved_passages_v1';
+
+        // Built-in Sample Passage
+        const SAMPLE_PASSAGE = {
+            title: "습관과 꾸준함의 힘 (샘플)",
+            text: "Learning a new language requires consistent daily practice rather than occasional long study sessions. When you expose your brain to English every single day, neural connections become stronger and faster. Even fifteen minutes of focused reading can make a remarkable difference over several months. Therefore, building a small sustainable habit is the true secret to language mastery.",
+            analyzed: [
+                {
+                    id: 0,
+                    english: "Learning a new language requires consistent daily practice rather than occasional long study sessions.",
+                    korean: "새로운 언어를 배우는 것은 가끔씩 하는 긴 학습 시간보다 꾸준한 매일의 연습을 필요로 한다.",
+                    keywords: ["consistent (꾸준한)", "occasional (가끔의)"]
+                },
+                {
+                    id: 1,
+                    english: "When you expose your brain to English every single day, neural connections become stronger and faster.",
+                    korean: "여러분이 매일 뇌를 영어에 노출시킬 때, 신경 연결은 더욱 강하고 빨라진다.",
+                    keywords: ["expose (노출시키다)", "neural (신경의)"]
+                },
+                {
+                    id: 2,
+                    english: "Even fifteen minutes of focused reading can make a remarkable difference over several months.",
+                    korean: "단 15분간의 집중적인 읽기조차도 몇 달에 걸쳐 놀라운 차이를 만들어낼 수 있다.",
+                    keywords: ["remarkable (놀라운, 주목할 만한)"]
+                },
+                {
+                    id: 3,
+                    english: "Therefore, building a small sustainable habit is the true secret to language mastery.",
+                    korean: "그러므로 작고 지속 가능한 습관을 형성하는 것이 언어 숙달의 진정한 비결이다.",
+                    keywords: ["sustainable (지속 가능한)", "mastery (숙달)"]
+                }
+            ]
+        };
+
+        // Initialize Saved Passages on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSavedPassages();
+        });
+
+        // Load Sample Passage
+        function loadSampleText() {
+            document.getElementById('passageTitleInput').value = SAMPLE_PASSAGE.title;
+            document.getElementById('sourceTextInput').value = SAMPLE_PASSAGE.text;
+            sentencesData = JSON.parse(JSON.stringify(SAMPLE_PASSAGE.analyzed));
+            activateWorkspaceUI();
+            showToast("샘플 지문이 분석되었습니다!", "success");
+        }
+
+        // Split English text into sentences
+        function splitIntoSentences(rawText) {
+            const cleaned = rawText.replace(/\s+/g, ' ').trim();
+            if (!cleaned) return [];
+            const matches = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g);
+            return matches ? matches.map(s => s.trim()).filter(s => s.length > 0) : [cleaned];
+        }
+
+        // Analyze and Translate Sentences via Gemini API with Exponential Backoff
+        async function analyzeWithGemini(sentences) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const prompt = `다음 영어 문장 배열 각각에 대해 자연스러운 한국어 해석(korean)과 학습할 만한 핵심 영어 단어 및 한국어 뜻(keywords, 예: "consistent (꾸준한)") 1~3개를 추출해 주세요.\n\n문장 목록:\n${sentences.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                english: { type: "STRING" },
+                                korean: { type: "STRING" },
+                                keywords: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                }
+                            },
+                            required: ["english", "korean", "keywords"]
+                        }
+                    }
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        const parsed = JSON.parse(text);
+                        return sentences.map((origEng, idx) => ({
+                            id: idx,
+                            english: origEng,
+                            korean: parsed[idx]?.korean || "해석을 생성하지 못했습니다.",
+                            keywords: Array.isArray(parsed[idx]?.keywords) ? parsed[idx].keywords : []
+                        }));
+                    }
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    } else {
+                        throw err;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Main Text Processing Function
+        async function processText() {
+            const rawText = document.getElementById('sourceTextInput').value.trim();
+            if (!rawText) {
+                showToast("영어 본문을 먼저 입력해주세요!", "error");
+                return;
+            }
+
+            if (rawText === SAMPLE_PASSAGE.text) {
+                sentencesData = JSON.parse(JSON.stringify(SAMPLE_PASSAGE.analyzed));
+                activateWorkspaceUI();
+                return;
+            }
+
+            const rawSentences = splitIntoSentences(rawText);
+            if (rawSentences.length === 0) {
+                showToast("분석할 수 있는 문장이 없습니다.", "error");
+                return;
+            }
+
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('analysisView').classList.add('hidden');
+            document.getElementById('puzzleView').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            try {
+                const analyzed = await analyzeWithGemini(rawSentences);
+                if (analyzed && analyzed.length > 0) {
+                    sentencesData = analyzed;
+                    activateWorkspaceUI();
+                    showToast(`총 ${sentencesData.length}개 문장 분석 및 해석이 완료되었습니다!`, "success");
+                } else {
+                    throw new Error("Empty analysis result");
+                }
+            } catch (error) {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+                showToast("문장 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "error");
+            }
+        }
+
+        // Activate Workspace Views
+        function activateWorkspaceUI() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('modeSelectorCard').classList.remove('hidden');
+
+            renderAnalysisView();
+            initPuzzle();
+            switchTab('analysis');
+
+            if (window.innerWidth < 768) {
+                document.getElementById('analysisView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Switch between Analysis Tab and Puzzle Tab
+        function switchTab(tabName) {
+            const btnAnalysis = document.getElementById('btnTabAnalysis');
+            const btnPuzzle = document.getElementById('btnTabPuzzle');
+            const viewAnalysis = document.getElementById('analysisView');
+            const viewPuzzle = document.getElementById('puzzleView');
+
+            if (tabName === 'analysis') {
+                btnAnalysis.className = "py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition bg-indigo-50 text-indigo-700 border border-indigo-200";
+                btnPuzzle.className = "py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100";
+                viewAnalysis.classList.remove('hidden');
+                viewPuzzle.classList.add('hidden');
+            } else {
+                btnPuzzle.className = "py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition bg-indigo-50 text-indigo-700 border border-indigo-200";
+                btnAnalysis.className = "py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100";
+                viewPuzzle.classList.remove('hidden');
+                viewAnalysis.classList.add('hidden');
+            }
+        }
+
+        // Render Sentence-by-Sentence Analysis & Korean Translation
+        function renderAnalysisView() {
+            const container = document.getElementById('sentenceListContainer');
+            const badge = document.getElementById('sentenceCountBadge');
+            badge.textContent = `${sentencesData.length} 문장`;
+            container.innerHTML = '';
+
+            sentencesData.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 hover:border-indigo-200 transition";
+                
+                const keywordsHtml = item.keywords && item.keywords.length > 0
+                    ? `<div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-semibold text-slate-400 mr-1"><i class="fa-solid fa-key text-amber-400 mr-1"></i>주요 어휘:</span>
+                        ${item.keywords.map(k => `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">${escapeHtml(k)}</span>`).join('')}
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${escapeHtml(item.english)}</p>
+                            <div class="mt-2 bg-indigo-50/60 rounded-xl p-3 border border-indigo-100/70">
+                                <p class="text-xs sm:text-sm text-indigo-950 font-medium leading-relaxed">
+                                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded mr-1.5 align-middle">해석</span>
+                                    ${escapeHtml(item.korean)}
+                                </p>
+                            </div>
+                            ${keywordsHtml}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize & Shuffle Puzzle Cards
+        function initPuzzle() {
+            shuffledIndices = sentencesData.map((_, i) => i);
+            shufflePuzzle();
+        }
+
+        function shufflePuzzle() {
+            if (shuffledIndices.length <= 1) {
+                renderPuzzleCards();
+                return;
+            }
+            let attempts = 0;
+            do {
+                for (let i = shuffledIndices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j], shuffledIndices[i]];
+                }
+                attempts++;
+            } while (shuffledIndices.every((val, idx) => val === idx) && attempts < 10);
+
+            document.getElementById('puzzleFeedback').classList.add('hidden');
+            renderPuzzleCards();
+        }
+
+        // Render Draggable & Button-Sortable Puzzle Cards
+        function renderPuzzleCards() {
+            const container = document.getElementById('puzzleCardContainer');
+            container.innerHTML = '';
+
+            shuffledIndices.forEach((sentenceIdx, displayPos) => {
+                const item = sentencesData[sentenceIdx];
+                const card = document.createElement('div');
+                card.className = "puzzle-card bg-slate-50 hover:bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-grab active:cursor-grabbing transition shadow-2xs select-none";
+                card.draggable = true;
+                card.dataset.pos = displayPos;
+
+                card.addEventListener('dragstart', () => {
+                    draggedItemIndex = displayPos;
+                    card.classList.add('opacity-50');
+                });
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('opacity-50');
+                    document.querySelectorAll('.puzzle-card').forEach(el => el.classList.remove('drag-over'));
+                });
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    card.classList.add('drag-over');
+                });
+                card.addEventListener('dragleave', () => {
+                    card.classList.remove('drag-over');
+                });
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    card.classList.remove('drag-over');
+                    if (draggedItemIndex !== null && draggedItemIndex !== displayPos) {
+                        const moved = shuffledIndices.splice(draggedItemIndex, 1)[0];
+                        shuffledIndices.splice(displayPos, 0, moved);
+                        document.getElementById('puzzleFeedback').classList.add('hidden');
+                        renderPuzzleCards();
+                    }
+                });
+
+                const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+                const badgeLabel = labels[displayPos] || (displayPos + 1);
+
+                card.innerHTML = `
+                    <div class="flex items-start space-x-3 flex-1 min-w-0">
+                        <div class="flex items-center space-x-1.5 shrink-0 mt-0.5">
+                            <i class="fa-solid fa-grip-vertical text-slate-300 text-xs"></i>
+                            <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">${badgeLabel}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">${escapeHtml(item.english)}</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-1 shrink-0">
+                        <button onclick="movePuzzleCard(${displayPos}, -1)" ${displayPos === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition" title="위로 이동">
+                            <i class="fa-solid fa-chevron-up text-xs"></i>
+                        </button>
+                        <button onclick="movePuzzleCard(${displayPos}, 1)" ${displayPos === shuffledIndices.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition" title="아래로 이동">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Move puzzle card via Up/Down buttons
+        function movePuzzleCard(pos, direction) {
+            const targetPos = pos + direction;
+            if (targetPos < 0 || targetPos >= shuffledIndices.length) return;
+            [shuffledIndices[pos], shuffledIndices[targetPos]] = [shuffledIndices[targetPos], shuffledIndices[pos]];
+            document.getElementById('puzzleFeedback').classList.add('hidden');
+            renderPuzzleCards();
+        }
+
+        // Check Puzzle Answer
+        function checkPuzzleAnswer() {
+            const feedback = document.getElementById('puzzleFeedback');
+            const cards = document.querySelectorAll('.puzzle-card');
+            let correctCount = 0;
+
+            shuffledIndices.forEach((sentenceIdx, displayPos) => {
+                const card = cards[displayPos];
+                card.classList.remove('border-emerald-400', 'bg-emerald-50/50', 'border-rose-300', 'bg-rose-50/50');
+                if (sentenceIdx === displayPos) {
+                    correctCount++;
+                    card.classList.add('border-emerald-400', 'bg-emerald-50/50');
+                } else {
+                    card.classList.add('border-rose-300', 'bg-rose-50/50');
+                }
+            });
+
+            feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+            if (correctCount === shuffledIndices.length) {
+                feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> 완벽합니다! 모든 문장(${correctCount}/${shuffledIndices.length})의 순서를 정확하게 맞췄습니다!`;
+            } else {
+                feedback.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600 mr-1.5"></i> 총 ${shuffledIndices.length}개 중 <strong>${correctCount}개</strong>의 위치가 정확합니다. 붉게 표시된 카드를 다시 배열해보세요!`;
+            }
+        }
+
+        // Save Passage to localStorage
+        function saveCurrentPassage() {
+            const text = document.getElementById('sourceTextInput').value.trim();
+            if (!text) {
+                showToast("저장할 영어 본문을 입력해주세요!", "error");
+                return;
+            }
+            let title = document.getElementById('passageTitleInput').value.trim();
+            if (!title) {
+                title = text.split(/\s+/).slice(0, 4).join(' ') + '...';
+            }
+
+            const saved = getSavedPassages();
+            const newEntry = {
+                id: Date.now().toString(),
+                title: title,
+                text: text,
+                analyzed: sentencesData.length > 0 ? sentencesData : null,
+                createdAt: new Date().toLocaleDateString('ko-KR')
+            };
+
+            saved.unshift(newEntry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+            renderSavedPassages();
+            showToast(`'${title}' 지문이 보관함에 저장되었습니다.`, "success");
+        }
+
+        function getSavedPassages() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function renderSavedPassages() {
+            const listEl = document.getElementById('savedPassagesList');
+            const badgeEl = document.getElementById('savedCountBadge');
+            const saved = getSavedPassages();
+
+            badgeEl.textContent = `${saved.length}개`;
+            if (saved.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">저장된 지문이 없습니다. 위에서 제목을 입력해 저장해보세요.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = saved.map(item => `
+                <div class="group flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200/70 hover:border-indigo-200 transition">
+                    <button onclick="loadSavedPassage('${item.id}')" class="flex-1 text-left min-w-0 pr-2">
+                        <p class="text-xs font-semibold text-slate-800 group-hover:text-indigo-700 truncate">${escapeHtml(item.title)}</p>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.text)}</p>
+                    </button>
+                    <button onclick="deleteSavedPassage('${item.id}')" title="삭제" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition shrink-0">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedPassage(id) {
+            const saved = getSavedPassages();
+            const found = saved.find(item => item.id === id);
+            if (!found) return;
+
+            document.getElementById('passageTitleInput').value = found.title;
+            document.getElementById('sourceTextInput').value = found.text;
+
+            if (found.analyzed && found.analyzed.length > 0) {
+                sentencesData = found.analyzed;
+                activateWorkspaceUI();
+                showToast(`'${found.title}' 지문을 불러왔습니다.`, "success");
+            } else {
+                processText();
+            }
+        }
+
+        function deleteSavedPassage(id) {
+            const updated = getSavedPassages().filter(item => item.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            renderSavedPassages();
+            showToast("저장된 지문이 삭제되었습니다.", "info");
+        }
+
+        // Clear Workspace
+        function clearAll() {
+            document.getElementById('passageTitleInput').value = '';
+            document.getElementById('sourceTextInput').value = '';
+            sentencesData = [];
+            shuffledIndices = [];
+            document.getElementById('modeSelectorCard').classList.add('hidden');
+            document.getElementById('analysisView').classList.add('hidden');
+            document.getElementById('puzzleView').classList.add('hidden');
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+            showToast("입력창이 초기화되었습니다.", "info");
+        }
+
+        // HTML Escaping Utility
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Non-blocking Toast Notification
+        function showToast(message, type = "info") {
+            const existing = document.getElementById('appToast');
+            if (existing) existing.remove();
+
+            const colors = {
+                success: "bg-slate-900 text-white border-emerald-500",
+                error: "bg-rose-600 text-white border-rose-400",
+                info: "bg-slate-800 text-white border-slate-600"
+            };
+
+            const toast = document.createElement('div');
+            toast.id = 'appToast';
+            toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-xs font-semibold shadow-lg border-l-4 transition-opacity duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Download current single-file HTML website so the user can open or host it anywhere
+        function downloadWebsiteFile() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ChunkLab_영어문장분석_순서배열.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("웹사이트 HTML 파일이 다운로드되었습니다!", "success");
+        }
+    </script>
+</body>
+</html>
