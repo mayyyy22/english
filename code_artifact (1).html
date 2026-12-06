@@ -56,7 +56,7 @@
                     <span>내신 · 수능 · 토익 영어 지문 완벽 대비 웹 플랫폼</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug mb-2">
-                    영어 지문만 붙여넣으세요.<br class="hidden sm:inline"> AI 문장 해석부터 순서 배열 퀴즈까지 한 번에!
+                    영어 지문만 붙여넣으세요.<br class="hidden sm:inline"> 문장별 해석부터 순서 배열 퀴즈까지 한 번에!
                 </h1>
                 <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
                     복잡한 영어 본문을 문장 단위로 깔끔하게 분리하고, 자연스러운 한국어 해석과 핵심 어휘, 그리고 실전 문장 순서 배열 퍼즐을 즉시 생성합니다.
@@ -79,7 +79,7 @@
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col">
                 <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-2.5 flex items-center justify-between">
                     <span><i class="fa-solid fa-pen-to-square text-indigo-500 mr-1.5"></i> 영어 본문 입력</span>
-                    <span class="text-xs font-normal text-slate-400">AI 문장 분할 & 한국어 해석</span>
+                    <span class="text-xs font-normal text-slate-400">문장 분할 & 한국어 해석</span>
                 </h2>
                 
                 <!-- Passage Title Input & Save Button -->
@@ -267,72 +267,78 @@
             showToast("샘플 지문이 분석되었습니다!", "success");
         }
 
-        // Split English text into sentences
+        // Split English text into sentences (handles abbreviations safely)
         function splitIntoSentences(rawText) {
             const cleaned = rawText.replace(/\s+/g, ' ').trim();
             if (!cleaned) return [];
-            const matches = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g);
-            return matches ? matches.map(s => s.trim()).filter(s => s.length > 0) : [cleaned];
+            const protectedText = cleaned
+                .replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e)\./gi, '$1__DOT__');
+            const matches = protectedText.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g);
+            if (!matches) return [cleaned];
+            return matches
+                .map(s => s.replace(/__DOT__/g, '.').trim())
+                .filter(s => s.length > 0);
         }
 
-        // Analyze and Translate Sentences via Gemini API with Exponential Backoff
-        async function analyzeWithGemini(sentences) {
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        // Translate English sentence to Korean (works on GitHub Pages & any static host without API key)
+        async function translateSentenceToKorean(sentence) {
+            // 1. Try Google Translate public endpoint
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=${encodeURIComponent(sentence)}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data[0])) {
+                        const translated = data[0].map(item => item[0]).join('').trim();
+                        if (translated) return translated;
+                    }
+                }
+            } catch (e) {
+                console.warn("Primary translation fallback:", e);
+            }
 
-            const prompt = `다음 영어 문장 배열 각각에 대해 자연스러운 한국어 해석(korean)과 학습할 만한 핵심 영어 단어 및 한국어 뜻(keywords, 예: "consistent (꾸준한)") 1~3개를 추출해 주세요.\n\n문장 목록:\n${sentences.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
+            // 2. Fallback to MyMemory Free Translation API
+            try {
+                const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(sentence)}&langpair=en|ko`;
+                const mmRes = await fetch(mmUrl);
+                if (mmRes.ok) {
+                    const mmData = await mmRes.json();
+                    const translated = mmData?.responseData?.translatedText;
+                    if (translated && !translated.includes("MYMEMORY WARNING")) {
+                        return translated.trim();
+                    }
+                }
+            } catch (e) {
+                console.warn("Secondary translation fallback:", e);
+            }
 
-            const payload = {
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                english: { type: "STRING" },
-                                korean: { type: "STRING" },
-                                keywords: {
-                                    type: "ARRAY",
-                                    items: { type: "STRING" }
-                                }
-                            },
-                            required: ["english", "korean", "keywords"]
+            return "(번역 서버 연결 지연 - 문장 순서 배열 퍼즐은 정상 이용 가능합니다)";
+        }
+
+        // Extract key vocabulary words and translate them to Korean
+        async function extractAndTranslateKeywords(sentence) {
+            const stopWords = new Set([
+                'the','and','that','have','for','not','with','you','this','but','his','from','they','say','her','she','will','one','all','would','there','their','what','out','about','who','get','which','when','make','can','like','time','just','know','take','into','year','your','some','could','them','see','other','than','then','now','look','only','come','its','over','think','also','back','after','use','two','how','our','work','first','well','way','even','new','want','because','any','these','give','day','most','are','was','were','been','being','has','had','does','did','should','could','would','might','must','through','between','before','during','without','within','against','among','around','however','therefore','although','though','while','since','until','unless','whether'
+            ]);
+            const words = sentence.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/);
+            const candidates = [...new Set(words.filter(w => w.length >= 6 && !stopWords.has(w)))].slice(0, 3);
+            if (candidates.length === 0) return [];
+
+            const results = await Promise.all(candidates.map(async (word) => {
+                try {
+                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=${encodeURIComponent(word)}`;
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const meaning = data?.[0]?.[0]?.[0]?.trim();
+                        if (meaning && meaning.toLowerCase() !== word) {
+                            return `${word} (${meaning})`;
                         }
                     }
-                }
-            };
-
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) {
-                        const parsed = JSON.parse(text);
-                        return sentences.map((origEng, idx) => ({
-                            id: idx,
-                            english: origEng,
-                            korean: parsed[idx]?.korean || "해석을 생성하지 못했습니다.",
-                            keywords: Array.isArray(parsed[idx]?.keywords) ? parsed[idx].keywords : []
-                        }));
-                    }
-                } catch (err) {
-                    if (attempt < delays.length) {
-                        await new Promise(r => setTimeout(r, delays[attempt]));
-                    } else {
-                        throw err;
-                    }
-                }
-            }
-            return null;
+                } catch {}
+                return word;
+            }));
+            return results;
         }
 
         // Main Text Processing Function
@@ -361,18 +367,34 @@
             document.getElementById('loadingState').classList.remove('hidden');
 
             try {
-                const analyzed = await analyzeWithGemini(rawSentences);
-                if (analyzed && analyzed.length > 0) {
-                    sentencesData = analyzed;
-                    activateWorkspaceUI();
-                    showToast(`총 ${sentencesData.length}개 문장 분석 및 해석이 완료되었습니다!`, "success");
-                } else {
-                    throw new Error("Empty analysis result");
-                }
+                const results = await Promise.all(
+                    rawSentences.map(async (eng, idx) => {
+                        const [kor, kw] = await Promise.all([
+                            translateSentenceToKorean(eng),
+                            extractAndTranslateKeywords(eng)
+                        ]);
+                        return {
+                            id: idx,
+                            english: eng,
+                            korean: kor,
+                            keywords: kw
+                        };
+                    })
+                );
+
+                sentencesData = results;
+                activateWorkspaceUI();
+                showToast(`총 ${sentencesData.length}개 문장 분석 및 해석이 완료되었습니다!`, "success");
             } catch (error) {
-                document.getElementById('loadingState').classList.add('hidden');
-                document.getElementById('emptyState').classList.remove('hidden');
-                showToast("문장 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "error");
+                // Even if network translation fails completely, still split sentences so user can study & play puzzle
+                sentencesData = rawSentences.map((eng, idx) => ({
+                    id: idx,
+                    english: eng,
+                    korean: "(오프라인 상태이거나 번역 요청이 제한되었습니다)",
+                    keywords: []
+                }));
+                activateWorkspaceUI();
+                showToast("문장 분리가 완료되었습니다!", "info");
             }
         }
 
@@ -704,12 +726,12 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'ChunkLab_영어문장분석_순서배열.html';
+            a.download = 'index.html';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast("웹사이트 HTML 파일이 다운로드되었습니다!", "success");
+            showToast("웹사이트 HTML 파일(index.html)이 다운로드되었습니다!", "success");
         }
     </script>
 </body>
